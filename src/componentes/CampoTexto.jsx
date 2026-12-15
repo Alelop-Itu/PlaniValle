@@ -3,6 +3,9 @@ import colores from '../styles/colores';
 
 // Campo con etiqueta arriba; se reutiliza en todos los formularios
 const CampoTexto = ({ etiqueta, valor, alCambiar, placeholder, esContrasena, teclado, multilinea }) => {
+  // Sin mayúscula automática en correos, enlaces y contraseñas
+  const sinMayusculas = teclado === 'email-address' || teclado === 'url' || esContrasena;
+
   return (
     <View style={estilos.contenedor}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
@@ -12,12 +15,11 @@ const CampoTexto = ({ etiqueta, valor, alCambiar, placeholder, esContrasena, tec
         onChangeText={alCambiar}
         placeholder={placeholder}
         placeholderTextColor={colores.gris}
-        secureTextEntry={esContrasena}         // oculta el texto (contraseñas)
+        secureTextEntry={esContrasena}
         keyboardType={teclado || 'default'}
-        multiline={multilinea}                 // permite varias líneas
-        textAlignVertical="top"                // en Android, el texto empieza arriba
-        // Sin mayúscula automática en correos y contraseñas
-        autoCapitalize={teclado === 'email-address' || esContrasena ? 'none' : 'sentences'}
+        multiline={multilinea}
+        textAlignVertical="top"
+        autoCapitalize={sinMayusculas ? 'none' : 'sentences'}
       />
     </View>
   );
@@ -28,7 +30,7 @@ export default CampoTexto;
 const estilos = StyleSheet.create({
   contenedor: {
     width: '100%',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   etiqueta: {
     fontSize: 15,
@@ -47,6 +49,6 @@ const estilos = StyleSheet.create({
     color: colores.texto,
   },
   inputMultilinea: {
-    minHeight: 160,
+    minHeight: 110,
   },
 });
