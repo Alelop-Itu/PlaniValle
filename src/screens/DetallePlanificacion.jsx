@@ -1,22 +1,80 @@
-import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Linking, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import colores from '../styles/colores';
 import Etiqueta from '../componentes/Etiqueta';
 import BotonPrincipal from '../componentes/BotonPrincipal';
+import { obtenerUsuariaActual } from '../services/sesion';
+import { obtenerEnlaceArchivo, eliminarPlanificacion } from '../services/repositorio';
 
-const DetallePlanificacion = ({ route }) => {
+const DetallePlanificacion = ({ route, navigation }) => {
   const { planificacion } = route.params;
 
-  const esPdf = planificacion.archivo.endsWith('.pdf');
+  const [usuaria, setUsuaria] = useState(null);
+  const [abriendo, setAbriendo] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false); // primer toque en "Eliminar"
+  const [mensajeError, setMensajeError] = useState('');
 
-  const usarComoBase = () => {
-    Alert.alert('Usar como base', 'Opción pendiente hasta hacer el editor de planificación.');
+  // Cargamos quién está conectada para saber si puede eliminar
+  useEffect(() => {
+    cargarUsuaria();
+  }, []);
+
+  const cargarUsuaria = async () => {
+    try {
+      const datos = await obtenerUsuariaActual();
+      setUsuaria(datos);
+    } catch (error) {
+      console.log('Error al cargar usuaria:', error);
+    }
+  };
+
+  const esPdf = planificacion.archivo ? planificacion.archivo.toLowerCase().endsWith('.pdf') : false;
+
+  // Regla: elimina quien la subió o la administradora
+  const puedeEliminar =
+    usuaria !== null && (usuaria.id === planificacion.subidaPor || usuaria.rol === 'administradora');
+
+  const abrirArchivo = async () => {
+    setAbriendo(true);
+    setMensajeError('');
+    try {
+      const enlace = await obtenerEnlaceArchivo(planificacion.archivoRuta);
+      await Linking.openURL(enlace);
+    } catch (error) {
+      setMensajeError('No se pudo abrir el archivo');
+    } finally {
+      setAbriendo(false);
+    }
+  };
+
+  const eliminar = async () => {
+    // Primer toque: pide confirmación. Segundo toque: elimina.
+    if (!confirmando) {
+      setConfirmando(true);
+      return;
+    }
+
+    setEliminando(true);
+    setMensajeError('');
+    try {
+      await eliminarPlanificacion(planificacion);
+      navigation.goBack();
+    } catch (error) {
+      setMensajeError('No se pudo eliminar');
+    } finally {
+      setEliminando(false);
+    }
   };
 
   return (
     <ScrollView style={estilos.contenedor} contentContainerStyle={estilos.contenido}>
       <Text style={estilos.titulo}>{planificacion.titulo}</Text>
-      <Text style={estilos.anio}>Año lectivo {planificacion.anioLectivo}</Text>
+      <Text style={estilos.gris}>Año lectivo {planificacion.anioLectivo}</Text>
+      {planificacion.usuarias && (
+        <Text style={estilos.gris}>Subida por: {planificacion.usuarias.nombre}</Text>
+      )}
 
       <View style={estilos.etiquetas}>
         <Etiqueta texto={`Semana ${planificacion.semana}`} color={colores.amarillo} />
@@ -34,20 +92,41 @@ const DetallePlanificacion = ({ route }) => {
         />
         <View style={estilos.infoArchivo}>
           <Text style={estilos.nombreArchivo}>{planificacion.archivo}</Text>
-          <Text style={estilos.tipoArchivo}>{esPdf ? 'Documento PDF' : 'Documento de Word'}</Text>
+          <Text style={estilos.gris}>{esPdf ? 'Documento PDF' : 'Documento de Word'}</Text>
         </View>
       </View>
+      {planificacion.archivoRuta && (
+        <View style={estilos.espacio}>
+          <BotonPrincipal texto="Abrir archivo" alPresionar={abrirArchivo} cargando={abriendo} color={colores.celeste} />
+        </View>
+      )}
 
-      {}
+      {/* Texto de la planificación */}
       <Text style={estilos.seccion}>Contenido</Text>
       <View style={estilos.tarjeta}>
-        {}
         <Text style={estilos.texto} selectable={true}>
-          {planificacion.texto}
+          {planificacion.texto ? planificacion.texto : 'Sin texto'}
         </Text>
       </View>
 
-      <BotonPrincipal texto="Usar como base" alPresionar={usarComoBase} color={colores.verde} />
+      {mensajeError !== '' && <Text style={estilos.error}>{mensajeError}</Text>}
+
+      {/* Eliminar: solo para quien la subió o la administradora */}
+      {puedeEliminar && (
+        <View style={estilos.espacioGrande}>
+          <BotonPrincipal
+            texto={confirmando ? '¿Seguro? Toca otra vez para eliminar' : 'Eliminar planificación'}
+            alPresionar={eliminar}
+            cargando={eliminando}
+            color={colores.coral}
+          />
+          {confirmando && (
+            <TouchableOpacity onPress={() => setConfirmando(false)}>
+              <Text style={estilos.cancelar}>Cancelar</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </ScrollView>
   );
 };
@@ -61,14 +140,14 @@ const estilos = StyleSheet.create({
   },
   contenido: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 40,
   },
   titulo: {
     fontSize: 24,
     fontWeight: 'bold',
     color: colores.texto,
   },
-  anio: {
+  gris: {
     fontSize: 14,
     color: colores.gris,
     marginTop: 2,
@@ -103,13 +182,27 @@ const estilos = StyleSheet.create({
     fontWeight: 'bold',
     color: colores.texto,
   },
-  tipoArchivo: {
-    fontSize: 13,
-    color: colores.gris,
-  },
   texto: {
     fontSize: 15,
     lineHeight: 22,
     color: colores.texto,
+  },
+  espacio: {
+    marginTop: 10,
+  },
+  espacioGrande: {
+    marginTop: 28,
+  },
+  error: {
+    color: colores.coral,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  cancelar: {
+    color: colores.gris,
+    textAlign: 'center',
+    marginTop: 10,
+    fontWeight: 'bold',
   },
 });

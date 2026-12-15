@@ -7,7 +7,7 @@ import Buscador from '../componentes/Buscador';
 import BarraFiltros from '../componentes/BarraFiltros';
 import { obtenerPlanificaciones, turnos, aulas } from '../services/repositorio';
 
-
+// Deja cada valor una sola vez: [3, 5, 3] → [3, 5]
 const quitarRepetidos = (lista) => {
   return lista.filter((valor, posicion) => lista.indexOf(valor) === posicion);
 };
@@ -16,7 +16,7 @@ const Repositorio = ({ navigation }) => {
   const [planificaciones, setPlanificaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
 
-
+  // Estados del buscador y los filtros
   const [busqueda, setBusqueda] = useState('');
   const [anio, setAnio] = useState('Todos');
   const [semana, setSemana] = useState('Todos');
@@ -24,7 +24,7 @@ const Repositorio = ({ navigation }) => {
   const [aula, setAula] = useState('Todos');
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
 
-
+  // Recarga la lista cada vez que la pantalla se muestra (también la primera vez)
   useEffect(() => {
     const quitarEscucha = navigation.addListener('focus', () => {
       cargarPlanificaciones();
@@ -50,14 +50,14 @@ const Repositorio = ({ navigation }) => {
     setAula('Todos');
   };
 
-
+  // Opciones de año y semana salen de los mismos datos
   const anios = quitarRepetidos(planificaciones.map((p) => p.anioLectivo));
   const semanas = quitarRepetidos(planificaciones.map((p) => p.semana)).sort((a, b) => a - b);
 
-
+  // Cuántos filtros están en uso
   const filtrosActivos = [anio, semana, turno, aula].filter((f) => f !== 'Todos').length;
 
- 
+  // Arreglo filtrado: el original no se modifica
   const planificacionesFiltradas = planificaciones.filter((p) => {
     const coincideTexto = p.titulo.toLowerCase().includes(busqueda.toLowerCase());
     const coincideAnio = anio === 'Todos' || p.anioLectivo === anio;
@@ -77,7 +77,7 @@ const Repositorio = ({ navigation }) => {
 
   return (
     <View style={estilos.contenedor}>
-      {}
+      {/* Buscador + botón de filtros */}
       <View style={estilos.filaBusqueda}>
         <Buscador valor={busqueda} alCambiar={setBusqueda} placeholder="Buscar por título" />
         <TouchableOpacity
@@ -89,7 +89,6 @@ const Repositorio = ({ navigation }) => {
         </TouchableOpacity>
       </View>
 
-      {}
       {mostrarFiltros && (
         <View style={estilos.panelFiltros}>
           <BarraFiltros titulo="Año lectivo" opciones={anios} seleccionado={anio} alSeleccionar={setAnio} />
@@ -113,19 +112,17 @@ const Repositorio = ({ navigation }) => {
         renderItem={({ item }) => (
           <TarjetaPlanificacion
             planificacion={item}
-    
             alPresionar={() => navigation.navigate('DetallePlanificacion', { planificacion: item })}
           />
         )}
-      
         ListEmptyComponent={
-          <Text style={estilos.vacio}>No hay planificaciones con esos filtros 🔍</Text>
+          <Text style={estilos.vacio}>No hay planificaciones todavía 🔍</Text>
         }
-
+        // Espacio al final para que el botón + no tape la última tarjeta
         contentContainerStyle={{ paddingBottom: 80 }}
       />
 
-      {}
+      {/* Botón flotante para subir */}
       <TouchableOpacity
         style={estilos.botonFlotante}
         onPress={() => navigation.navigate('SubirPlanificacion')}
@@ -197,7 +194,7 @@ const estilos = StyleSheet.create({
     fontSize: 15,
   },
   botonFlotante: {
-    position: 'absolute', 
+    position: 'absolute', // flota encima de la lista
     right: 20,
     bottom: 20,
     width: 60,

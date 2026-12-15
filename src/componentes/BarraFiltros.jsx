@@ -1,7 +1,8 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import colores from '../styles/colores';
 
-
+// Fila horizontal de botones para elegir una opción
+// sinTodos: en formularios no se muestra la opción "Todos"
 const BarraFiltros = ({ titulo, opciones, seleccionado, alSeleccionar, sinTodos }) => {
   const todasLasOpciones = sinTodos ? opciones : ['Todos', ...opciones];
 

@@ -10,32 +10,33 @@ import SubirPlanificacion from '../screens/SubirPlanificacion';
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
-    return (
-        <NavigationContainer>
-            <Stack.Navigator
-                screenOptions={{
-                    headerShown: false,
-                    headerStyle: { backgroundColor: colores.fondo },
-                    headerTintColor: colores.texto,
-                    headerTitleStyle: { fontWeight: 'bold' },
-                }}
-            >
-                <Stack.Screen name="Login" component={Login} />
-                <Stack.Screen name="Principal" component={MenuInferior} />
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false, // Login y Principal no muestran encabezado
+          headerStyle: { backgroundColor: colores.fondo },
+          headerTintColor: colores.texto,
+          headerTitleStyle: { fontWeight: 'bold' },
+        }}
+      >
+        <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="Principal" component={MenuInferior} />
 
-                <Stack.Screen
-                    name="SubirPlanificacion"
-                    component={SubirPlanificacion}
-                    options={{ headerShown: true, title: 'Subir planificación' }}
-                />
-                <Stack.Screen
-                    name="DetallePlanificacion"
-                    component={DetallePlanificacion}
-                    options={{ headerShown: true, title: 'Planificación' }}
-                />
-            </Stack.Navigator>
-        </NavigationContainer>
-    );
+        {/* Pantallas que se abren encima del menú, con flecha para regresar */}
+        <Stack.Screen
+          name="DetallePlanificacion"
+          component={DetallePlanificacion}
+          options={{ headerShown: true, title: 'Planificación' }}
+        />
+        <Stack.Screen
+          name="SubirPlanificacion"
+          component={SubirPlanificacion}
+          options={{ headerShown: true, title: 'Subir planificación' }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
 };
 
 export default AppNavigator;

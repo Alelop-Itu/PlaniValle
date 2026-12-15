@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import colores from '../styles/colores';
@@ -7,7 +7,6 @@ import CampoTexto from '../componentes/CampoTexto';
 import BarraFiltros from '../componentes/BarraFiltros';
 import BotonPrincipal from '../componentes/BotonPrincipal';
 import { subirPlanificacion, turnos, aulas } from '../services/repositorio';
-import { usuariaActual } from '../services/sesion';
 
 // Tipos de archivo permitidos: PDF y Word
 const tiposPermitidos = [
@@ -23,11 +22,11 @@ const SubirPlanificacion = ({ navigation }) => {
   const [turno, setTurno] = useState('Matutino');
   const [aula, setAula] = useState('Inicial 1');
   const [texto, setTexto] = useState('');
-  const [archivo, setArchivo] = useState(null); 
+  const [archivo, setArchivo] = useState(null); // null = todavía no eligió
   const [guardando, setGuardando] = useState(false);
   const [mensajeError, setMensajeError] = useState('');
 
-
+  // Abre el explorador de archivos
   const elegirArchivo = async () => {
     try {
       const resultado = await DocumentPicker.getDocumentAsync({
@@ -36,7 +35,7 @@ const SubirPlanificacion = ({ navigation }) => {
       });
 
       if (resultado.canceled) {
-        return; 
+        return;
       }
 
       setArchivo(resultado.assets[0]);
@@ -61,23 +60,21 @@ const SubirPlanificacion = ({ navigation }) => {
     setMensajeError('');
 
     try {
-      await subirPlanificacion({
-        titulo: titulo.trim(),
-        archivo: archivo.name,
-        archivoUri: archivo.uri,
-        texto: texto,
-        anioLectivo: anioLectivo.trim(),
-        semana: numeroSemana,
-        turno: turno,
-        aula: aula,
-        subidaPorId: usuariaActual.id,
-        subidaPor: usuariaActual.nombre,
-      });
-
-      Alert.alert('¡Listo!', 'La planificación se subió al repositorio');
-      navigation.goBack(); 
+      await subirPlanificacion(
+        {
+          titulo: titulo.trim(),
+          texto: texto,
+          anioLectivo: anioLectivo.trim(),
+          semana: numeroSemana,
+          turno: turno,
+          aula: aula,
+        },
+        archivo
+      );
+      navigation.goBack(); // regresa al Repositorio
     } catch (error) {
-      setMensajeError('No se pudo guardar. Intenta de nuevo');
+      console.log('Error al subir:', error);
+      setMensajeError('No se pudo subir. Intenta de nuevo');
     } finally {
       setGuardando(false);
     }
@@ -85,38 +82,22 @@ const SubirPlanificacion = ({ navigation }) => {
 
   return (
     <ScrollView style={estilos.contenedor} contentContainerStyle={estilos.contenido}>
-      <CampoTexto
-        etiqueta="Título"
-        valor={titulo}
-        alCambiar={setTitulo}
-        placeholder="Ej: Los animales del mar"
-      />
+      <CampoTexto etiqueta="Título" valor={titulo} alCambiar={setTitulo} placeholder="Ej: Los animales del mar" />
 
-      {}
+      {/* Año y semana en la misma fila */}
       <View style={estilos.fila}>
         <View style={estilos.mitad}>
-          <CampoTexto
-            etiqueta="Año lectivo"
-            valor={anioLectivo}
-            alCambiar={setAnioLectivo}
-            placeholder="2026-2027"
-          />
+          <CampoTexto etiqueta="Año lectivo" valor={anioLectivo} alCambiar={setAnioLectivo} placeholder="2026-2027" />
         </View>
         <View style={estilos.mitad}>
-          <CampoTexto
-            etiqueta="Semana"
-            valor={semana}
-            alCambiar={setSemana}
-            placeholder="Ej: 7"
-            teclado="numeric"
-          />
+          <CampoTexto etiqueta="Semana" valor={semana} alCambiar={setSemana} placeholder="Ej: 7" teclado="numeric" />
         </View>
       </View>
 
       <BarraFiltros titulo="Turno" opciones={turnos} seleccionado={turno} alSeleccionar={setTurno} sinTodos={true} />
       <BarraFiltros titulo="Aula" opciones={aulas} seleccionado={aula} alSeleccionar={setAula} sinTodos={true} />
 
-      {/* Archivo original */}
+      {/* Caja para elegir el archivo */}
       <Text style={estilos.etiqueta}>Archivo original</Text>
       <TouchableOpacity style={estilos.cajaArchivo} onPress={elegirArchivo}>
         <Ionicons
