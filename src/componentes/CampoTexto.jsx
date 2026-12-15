@@ -1,7 +1,7 @@
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import colores from '../styles/colores';
 
-
+// Campo con etiqueta arriba; se reutiliza en todos los formularios
 const CampoTexto = ({ etiqueta, valor, alCambiar, placeholder, esContrasena, teclado, multilinea }) => {
   return (
     <View style={estilos.contenedor}>
@@ -12,11 +12,12 @@ const CampoTexto = ({ etiqueta, valor, alCambiar, placeholder, esContrasena, tec
         onChangeText={alCambiar}
         placeholder={placeholder}
         placeholderTextColor={colores.gris}
-        secureTextEntry={esContrasena}         
+        secureTextEntry={esContrasena}         // oculta el texto (contraseñas)
         keyboardType={teclado || 'default'}
-        multiline={multilinea}               
-        textAlignVertical="top"               
-        autoCapitalize={teclado === 'email-address' ? 'none' : 'sentences'}
+        multiline={multilinea}                 // permite varias líneas
+        textAlignVertical="top"                // en Android, el texto empieza arriba
+        // Sin mayúscula automática en correos y contraseñas
+        autoCapitalize={teclado === 'email-address' || esContrasena ? 'none' : 'sentences'}
       />
     </View>
   );
