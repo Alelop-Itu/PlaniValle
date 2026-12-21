@@ -9,7 +9,7 @@ import { obtenerProximasFechas, obtenerResponsablesDeHoy } from '../services/cal
 import { obtenerPlanesCompartidos } from '../services/planificaciones';
 import { fechaCorta } from '../utils/fechas';
 
-// Accesos con su color fuerte (ícono) y su pastel (fondo)
+
 const modulos = [
   { pantalla: 'Repositorio', nombre: 'Repositorio', icono: 'folder-open-outline', color: colores.coral, fondo: colores.coralClaro },
   { pantalla: 'Actividades', nombre: 'Actividades', icono: 'extension-puzzle-outline', color: colores.verde, fondo: colores.verdeClaro },

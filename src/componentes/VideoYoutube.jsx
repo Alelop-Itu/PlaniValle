@@ -2,8 +2,7 @@ import { View, Text, Image, TouchableOpacity, Linking, StyleSheet } from 'react-
 import { Ionicons } from '@expo/vector-icons';
 import colores from '../styles/colores';
 
-// Saca el código del video de un enlace de YouTube (11 caracteres)
-// Ej: https://www.youtube.com/watch?v=eJVVoYYpdPE → eJVVoYYpdPE
+
 const obtenerIdYoutube = (enlace) => {
   const resultado = enlace.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
   return resultado ? resultado[1] : null;
